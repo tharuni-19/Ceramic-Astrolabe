@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Redirect Ice Libraries – 2D Puzzle Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="snow-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top HUD Bar -->
+    <header class="top-hud">
+      <div class="brand-block">
+        <div class="brand-crest" aria-hidden="true">❄</div>
+        <div>
+          <h1 class="game-title">REDIRECT ICE LIBRARIES</h1>
+          <p class="game-subtitle" id="hud-level-name">Frozen Archive</p>
+        </div>
+      </div>
+
+      <div class="hud-stats" role="status" aria-live="polite">
+        <div class="stat-pill">
+          <span class="stat-label">Level</span>
+          <span class="stat-value" id="hud-level-indicator">1 / 10</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Records</span>
+          <span class="stat-value" id="hud-records">0 / 3</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Signs Left</span>
+          <span class="stat-value" id="hud-signs">15</span>
+        </div>
+        <div class="stat-pill stat-pill-wide">
+          <div class="ice-meter-header">
+            <span class="stat-label">Ice Stability</span>
+            <span class="stat-value-sm" id="hud-ice-timer">100%</span>
+          </div>
+          <div class="ice-meter-track">
+            <div class="ice-meter-fill" id="hud-ice-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="btn btn-ghost" id="btn-levels" type="button" title="Choose Level">Levels</button>
+        <button class="btn btn-ghost" id="btn-pause" type="button" title="Pause or Resume (ESC)">Pause</button>
+        <button class="btn btn-ghost" id="btn-restart" type="button" title="Restart Level (R)">Restart</button>
+      </div>
+    </header>
+
+    <!-- Main Play Area -->
+    <main class="game-workspace">
+      <section class="canvas-stage">
+        <canvas id="game-canvas" width="768" height="512" aria-label="Redirect Ice Libraries game board"></canvas>
+
+        <!-- MENU OVERLAY -->
+        <div class="overlay active" id="overlay-menu">
+          <div class="overlay-card menu-card">
+            <div class="badge-ice">2D Frozen Puzzle</div>
+            <h2>REDIRECT ICE LIBRARIES</h2>
+            <p class="overlay-desc">
+              Guide enchanted frost scholars through crumbling ice aisles. Place temporary directional signs
+              to collect glowing library records before the ancient floors melt away.
+            </p>
+            <div class="overlay-btn-row">
+              <button class="btn btn-primary btn-lg" id="btn-start-game" type="button">Start Game</button>
+              <button class="btn btn-secondary btn-lg" id="btn-open-level-select" type="button">Level Select</button>
+            </div>
+            <div class="mini-features">
+              <span><strong>Arrows / WASD</strong> Direction</span>
+              <span><strong>Click</strong> Select Tile</span>
+              <span><strong>Space</strong> Place Sign</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL SELECT OVERLAY -->
+        <div class="overlay" id="overlay-level-select">
+          <div class="overlay-card level-select-card">
+            <h2>SELECT LIBRARY WING</h2>
+            <p class="overlay-desc">Choose any of the 10 frozen wings to explore, from the introductory Frozen Library to the Heart of the Glacier.</p>
+            <div class="level-grid" id="level-select-grid"></div>
+            <div class="overlay-btn-row">
+              <button class="btn btn-ghost" id="btn-back-menu" type="button">Back to Title</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL 1 INSTRUCTIONS / BRIEFING OVERLAY -->
+        <div class="overlay" id="overlay-briefing">
+          <div class="overlay-card briefing-card">
+            <div class="badge-ice" id="briefing-badge">Level 1 Briefing</div>
+            <h2 id="briefing-title">Frozen Library</h2>
+            <p class="overlay-desc" id="briefing-subtitle">
+              Steer your frost scholar to all 3 glowing library records before the ice bridges melt!
+            </p>
+            <ul class="instruction-list" id="briefing-steps">
+              <li><strong>1. Select a Path Tile:</strong> Click any walkable ice tile on the board (or press <kbd>Tab</kbd> to cycle tiles).</li>
+              <li><strong>2. Choose Direction:</strong> Press <kbd>W A S D</kbd> / <kbd>Arrow Keys</kbd> or click a direction button.</li>
+              <li><strong>3. Place Sign:</strong> Press <kbd>Space</kbd> or click <em>Place Sign</em>. Signs vanish after 1 redirect or 15 seconds.</li>
+              <li><strong>4. Watch Cracked Ice:</strong> Glowing cracked tiles slowly melt. Cross bridges before they shatter!</li>
+            </ul>
+            <div class="overlay-btn-row">
+              <button class="btn btn-primary btn-lg" id="btn-begin-level" type="button">Begin Level</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PAUSED OVERLAY -->
+        <div class="overlay" id="overlay-paused">
+          <div class="overlay-card compact-card">
+            <div class="badge-ice">Time Frozen</div>
+            <h2>GAME PAUSED</h2>
+            <p class="overlay-desc">Take a breath and plan your next directional sign.</p>
+            <div class="overlay-btn-row">
+              <button class="btn btn-primary" id="btn-resume" type="button">Resume (ESC)</button>
+              <button class="btn btn-secondary" id="btn-pause-restart" type="button">Restart</button>
+              <button class="btn btn-ghost" id="btn-pause-levels" type="button">Level Select</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LEVEL COMPLETE / WIN OVERLAY -->
+        <div class="overlay" id="overlay-win">
+          <div class="overlay-card compact-card win-card">
+            <div class="badge-ice badge-win">Records Preserved!</div>
+            <h2 id="win-title">LEVEL COMPLETE</h2>
+            <p class="overlay-desc" id="win-message">
+              Congratulations! Your scholars recovered every frozen record before the library collapsed.
+            </p>
+            <div class="result-metrics">
+              <div><span>Records</span><strong id="win-records">3 / 3</strong></div>
+              <div><span>Signs Used</span><strong id="win-signs">0</strong></div>
+              <div><span>Time</span><strong id="win-time">0s</strong></div>
+            </div>
+            <div class="overlay-btn-row">
+              <button class="btn btn-primary btn-lg" id="btn-next-level" type="button">Next Level</button>
+              <button class="btn btn-secondary" id="btn-win-replay" type="button">Replay</button>
+              <button class="btn btn-ghost" id="btn-win-levels" type="button">Level Select</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GAME OVER OVERLAY -->
+        <div class="overlay" id="overlay-gameover">
+          <div class="overlay-card compact-card lose-card">
+            <div class="badge-ice badge-lose">Paths Lost</div>
+            <h2>GAME OVER</h2>
+            <p class="overlay-desc" id="gameover-reason">
+              Required library records became unreachable as the ice floor melted.
+            </p>
+            <div class="overlay-btn-row">
+              <button class="btn btn-primary btn-lg" id="btn-gameover-restart" type="button">Restart Level (R)</button>
+              <button class="btn btn-ghost" id="btn-gameover-levels" type="button">Level Select</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Side Control Deck -->
+      <aside class="control-deck" aria-label="Sign placement controls">
+        <div class="panel-box">
+          <div class="panel-header">
+            <h2>Sign Controls</h2>
+            <span class="selected-tile-badge" id="selected-tile-label">No tile selected</span>
+          </div>
+
+          <div class="direction-pad" role="group" aria-label="Select sign direction">
+            <button class="dir-btn dir-up" data-dir="UP" type="button" title="Up (W / ArrowUp)">
+              <span class="dir-arrow">▲</span>
+              <span class="dir-name">UP</span>
+            </button>
+            <div class="dir-middle-row">
+              <button class="dir-btn dir-left" data-dir="LEFT" type="button" title="Left (A / ArrowLeft)">
+                <span class="dir-arrow">◀</span>
+                <span class="dir-name">LEFT</span>
+              </button>
+              <div class="dir-center-preview" id="dir-center-preview" aria-hidden="true">▲</div>
+              <button class="dir-btn dir-right" data-dir="RIGHT" type="button" title="Right (D / ArrowRight)">
+                <span class="dir-arrow">▶</span>
+                <span class="dir-name">RIGHT</span>
+              </button>
+            </div>
+            <button class="dir-btn dir-down" data-dir="DOWN" type="button" title="Down (S / ArrowDown)">
+              <span class="dir-arrow">▼</span>
+              <span class="dir-name">DOWN</span>
+            </button>
+          </div>
+
+          <button class="btn btn-primary btn-place-sign" id="btn-place-sign" type="button">
+            Place Sign <kbd>Space</kbd>
+          </button>
+          <p class="feedback-line" id="control-feedback">Click an ice tile, choose direction, and place a sign.</p>
+        </div>
+
+        <div class="panel-box legend-box">
+          <h2>Field Guide</h2>
+          <ul class="legend-list">
+            <li><span class="swatch swatch-agent"></span><strong>Frost Scholar:</strong> Walks straight; bounces off walls &amp; sentinels.</li>
+            <li><span class="swatch swatch-record"></span><strong>Arcane Record:</strong> Collect all glowing books to win.</li>
+            <li><span class="swatch swatch-sign"></span><strong>Temp Sign:</strong> Redirects 1 scholar or expires in <span id="legend-sign-ttl">15s</span>.</li>
+            <li><span class="swatch swatch-melt"></span><strong>Melting Ice:</strong> Cracks &amp; turns impassable when timer runs out.</li>
+            <li><span class="swatch swatch-blocker"></span><strong>Ice Sentinel (Lv 2+):</strong> Patrolling blocker—reroutes scholars.</li>
+          </ul>
+          <div class="shortcuts-strip">
+            <span><kbd>WASD</kbd>/<kbd>Arrows</kbd> Dir</span>
+            <span><kbd>Space</kbd> Place</span>
+            <span><kbd>Tab</kbd> Next Tile</span>
+            <span><kbd>R</kbd> Reset</span>
+            <span><kbd>ESC</kbd> Pause</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
