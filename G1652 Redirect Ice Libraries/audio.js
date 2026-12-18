@@ -63,6 +63,12 @@
     playSelect() {
       playTone({ freq: 520, endFreq: 660, type: "triangle", duration: 0.06, gain: 0.045 });
     },
+    playToggle() {
+      playTone({ freq: 620, endFreq: 780, type: "sine", duration: 0.07, gain: 0.045 });
+    },
+    playInvalid() {
+      playTone({ freq: 210, endFreq: 140, type: "sawtooth", duration: 0.09, gain: 0.045 });
+    },
     playPlaceSign() {
       playTone({ freq: 587.33, endFreq: 880, type: "sine", duration: 0.11, gain: 0.07 });
       playTone({ freq: 1174.66, type: "triangle", duration: 0.09, gain: 0.035, delay: 0.04 });

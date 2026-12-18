@@ -653,10 +653,12 @@
     if (!inBounds(row, col)) return false;
     const tile = getTile(row, col);
     if (!tile || tile.type === TILE_TYPES.WALL) {
+      globalThis.ICE_AUDIO.playInvalid();
       setFeedback("Bookshelves cannot hold directional signs. Pick an ice path tile.", "warn");
       return false;
     }
     if (tile.type === TILE_TYPES.MELTED) {
+      globalThis.ICE_AUDIO.playInvalid();
       setFeedback("That ice tile has melted! Pick a solid or unmelted tile.", "warn");
       return false;
     }
@@ -703,6 +705,7 @@
     }
 
     if (state.signsRemaining <= 0) {
+      globalThis.ICE_AUDIO.playInvalid();
       setFeedback("No directional signs remaining in this level!", "warn");
       return;
     }
