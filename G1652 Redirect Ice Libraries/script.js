@@ -61,6 +61,10 @@
   const winRecords = document.getElementById("win-records");
   const winSigns = document.getElementById("win-signs");
   const winTime = document.getElementById("win-time");
+  const winStability = document.getElementById("win-stability");
+  const winStarsRow = document.getElementById("win-stars-row");
+  const winBestLine = document.getElementById("win-best-line");
+  const winStarHint = document.getElementById("win-star-hint");
   const btnNextLevel = document.getElementById("btn-next-level");
 
   const gameoverReason = document.getElementById("gameover-reason");
@@ -688,6 +692,24 @@
     winRecords.textContent = `${totalRecords} / ${totalRecords}`;
     winSigns.textContent = String(state.signsUsed);
     winTime.textContent = `${elapsedRounded}s`;
+    if (winStability) {
+      winStability.textContent = `${stabilityPct}%`;
+    }
+    if (winStarsRow) {
+      winStarsRow.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+      winStarsRow.setAttribute("aria-label", `${stars} out of 3 stars`);
+    }
+    if (winBestLine) {
+      const { entry, isNewBest } = winResult;
+      winBestLine.textContent = `${isNewBest ? "New Personal Best! " : ""}Best: ${entry.bestTime}s • ${entry.bestSigns} signs`;
+    }
+    if (winStarHint) {
+      const threeStarSigns = Math.ceil(level.maxSigns * 0.65);
+      winStarHint.textContent =
+        stars === 3
+          ? "Perfect mastery! Maximum 3-star efficiency achieved."
+          : `For ★★★: use ≤ ${threeStarSigns} signs with ≥ 35% ice stability.`;
+    }
 
     btnNextLevel.style.display = isFinalLevel ? "none" : "inline-flex";
     globalThis.ICE_AUDIO.playWin();

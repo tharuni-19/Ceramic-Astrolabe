@@ -506,6 +506,10 @@ body {
   gap: 8px;
 }
 
+.result-metrics-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
 .result-metrics > div {
   background: rgba(6, 20, 44, 0.85);
   border: 1px solid rgba(125, 211, 252, 0.22);
@@ -525,6 +529,27 @@ body {
 .result-metrics strong {
   font-size: 1rem;
   color: #ffffff;
+}
+
+.win-stars {
+  margin-top: 8px;
+  font-size: 1.55rem;
+  letter-spacing: 0.16em;
+  color: #fbbf24;
+  text-shadow: 0 0 14px rgba(251, 191, 36, 0.45);
+}
+
+.win-best-line {
+  margin-top: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #7dd3fc;
+}
+
+.win-star-hint {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: #fde68a;
 }
 
 /* Side Control Deck */
