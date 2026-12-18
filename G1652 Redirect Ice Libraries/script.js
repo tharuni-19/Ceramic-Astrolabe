@@ -1337,20 +1337,21 @@
   }
 
   function drawIcePathTile(x, y, tile) {
+    const hc = Boolean(state.prefs.highContrast);
     const isMelting = tile.type === TILE_TYPES.MELTING;
     const p = tile.meltProgress;
 
     const grad = ctx.createLinearGradient(x, y, x + TILE_SIZE, y + TILE_SIZE);
     if (!isMelting) {
-      grad.addColorStop(0, "#1d4f82");
-      grad.addColorStop(1, "#143c67");
+      grad.addColorStop(0, hc ? "#1d5fa8" : "#1d4f82");
+      grad.addColorStop(1, hc ? "#0c3566" : "#143c67");
     } else if (p < 0.55) {
-      grad.addColorStop(0, "#24669c");
-      grad.addColorStop(1, "#184673");
+      grad.addColorStop(0, hc ? "#2974b8" : "#24669c");
+      grad.addColorStop(1, hc ? "#15497d" : "#184673");
     } else {
       // Warning amber/crimson tint as ice nears collapse
       const pulse = 0.5 + 0.5 * Math.sin(state.globalTime * 8);
-      grad.addColorStop(0, p > 0.75 && pulse > 0.5 ? "#7c2d58" : "#3a5a8c");
+      grad.addColorStop(0, p > 0.75 && pulse > 0.5 ? (hc ? "#9f1239" : "#7c2d58") : "#3a5a8c");
       grad.addColorStop(1, "#1e3a5f");
     }
 
@@ -1358,8 +1359,8 @@
     ctx.fillRect(x + 1, y + 1, TILE_SIZE - 2, TILE_SIZE - 2);
 
     // Subtle crystalline sheen
-    ctx.strokeStyle = "rgba(186, 230, 253, 0.28)";
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = hc ? "rgba(255, 255, 255, 0.68)" : "rgba(186, 230, 253, 0.28)";
+    ctx.lineWidth = hc ? 1.5 : 1;
     ctx.strokeRect(x + 2.5, y + 2.5, TILE_SIZE - 5, TILE_SIZE - 5);
 
     ctx.strokeStyle = "rgba(224, 242, 254, 0.14)";
@@ -1445,8 +1446,10 @@
       const pulse = 0.65 + 0.35 * Math.sin(state.globalTime * 6);
 
       ctx.save();
-      ctx.strokeStyle = `rgba(56, 189, 248, ${pulse})`;
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = state.prefs.highContrast
+        ? `rgba(253, 224, 71, ${Math.max(0.85, pulse)})`
+        : `rgba(56, 189, 248, ${pulse})`;
+      ctx.lineWidth = state.prefs.highContrast ? 3.5 : 3;
       ctx.strokeRect(sx + 4, sy + 4, TILE_SIZE - 8, TILE_SIZE - 8);
 
       // Ghost preview arrow of currently selected direction
