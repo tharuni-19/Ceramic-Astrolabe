@@ -68,6 +68,7 @@
   const legendSignTTL = document.getElementById("legend-sign-ttl");
 
   const dirButtons = Array.from(document.querySelectorAll(".dir-btn"));
+  const btnMute = document.getElementById("btn-mute");
 
   // =========================================================================
   // Mutable Game State
@@ -1443,6 +1444,12 @@
       return;
     }
 
+    if (lower === "m") {
+      event.preventDefault();
+      toggleMute();
+      return;
+    }
+
     if (lower === "r") {
       if (
         state.gameState === GAME_STATES.PLAYING ||
@@ -1549,12 +1556,31 @@
     loadLevel(nextIdx, true);
   });
 
+  function syncMuteUI() {
+    globalThis.ICE_AUDIO.setMuted(state.prefs.muted);
+    if (!btnMute) return;
+    btnMute.textContent = state.prefs.muted ? "Sound: Off" : "Sound: On";
+    btnMute.setAttribute("aria-pressed", String(state.prefs.muted));
+    btnMute.classList.toggle("is-muted", state.prefs.muted);
+  }
+
+  function toggleMute() {
+    state.prefs.muted = !state.prefs.muted;
+    globalThis.ICE_STORAGE.savePreferences(state.prefs);
+    syncMuteUI();
+  }
+
+  if (btnMute) {
+    btnMute.addEventListener("click", toggleMute);
+  }
+
   // =========================================================================
   // Boot
   // =========================================================================
   setupCanvasResolution();
   initSnowflakes();
   loadCompletedLevels();
+  syncMuteUI();
   renderLevelSelectCards();
   loadLevel(0, false);
   // Return to main menu on initial load with Level 1 preview rendered behind overlay
