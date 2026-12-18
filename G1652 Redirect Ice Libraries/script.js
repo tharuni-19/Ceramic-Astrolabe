@@ -1594,6 +1594,17 @@
       ctx.arc(d.dc * 12, 3 + d.dr * 8, 3.3, 0, Math.PI * 2);
       ctx.fill();
 
+      if (agent.trapped || agent.waiting) {
+        ctx.font = "800 11px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "rgba(3, 11, 26, 0.85)";
+        ctx.beginPath();
+        ctx.roundRect(-10, -37, 20, 14, 5);
+        ctx.fill();
+        ctx.fillStyle = agent.trapped ? "#fda4af" : "#fde047";
+        ctx.fillText(agent.trapped ? "!" : "...", 0, -26);
+      }
+
       ctx.restore();
     }
   }
