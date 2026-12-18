@@ -1,0 +1,9 @@
+{
+  "name": "ceramic-astrolabe-redirect-ice-libraries",
+  "version": "1.0.0",
+  "description": "2D frozen library puzzle game built with HTML5 Canvas and vanilla JavaScript.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}
