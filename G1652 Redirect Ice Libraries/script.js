@@ -26,6 +26,7 @@
     OPPOSITE_DIR,
     PERPENDICULAR_DIRS,
     LEVELS,
+    calculateStars,
   } = globalThis.ICE_GAME_DATA;
 
   // =========================================================================
@@ -660,9 +661,21 @@
     state.activeOverlay = "none";
     state.completedLevels.add(state.currentLevelIndex);
     saveCompletedLevels();
-    updateLevelSelectBadges();
 
     const level = LEVELS[state.currentLevelIndex];
+    const stabilityPct = getIceStabilityPct();
+    const stars = calculateStars(level, state.signsUsed, stabilityPct);
+    const elapsedRounded = Math.max(1, Math.ceil(state.elapsedTime));
+    const winResult = globalThis.ICE_STORAGE.recordLevelWin(
+      state.levelStats,
+      state.currentLevelIndex,
+      elapsedRounded,
+      state.signsUsed,
+      stars
+    );
+    state.lastWinSummary = { stars, stabilityPct, ...winResult };
+
+    updateLevelSelectBadges();
     const totalRecords = state.records.length;
     const isFinalLevel = state.currentLevelIndex >= LEVELS.length - 1;
     const nextLevel = LEVELS[state.currentLevelIndex + 1];
@@ -674,7 +687,7 @@
 
     winRecords.textContent = `${totalRecords} / ${totalRecords}`;
     winSigns.textContent = String(state.signsUsed);
-    winTime.textContent = `${Math.ceil(state.elapsedTime)}s`;
+    winTime.textContent = `${elapsedRounded}s`;
 
     btnNextLevel.style.display = isFinalLevel ? "none" : "inline-flex";
     globalThis.ICE_AUDIO.playWin();

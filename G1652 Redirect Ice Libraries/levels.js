@@ -503,6 +503,14 @@
     return { valid: allErrors.length === 0, errors: allErrors };
   }
 
+  function calculateStars(level, signsUsed, stabilityPct) {
+    const threeStarSigns = Math.ceil(level.maxSigns * 0.65);
+    const twoStarSigns = Math.ceil(level.maxSigns * 0.85);
+    if (signsUsed <= threeStarSigns && stabilityPct >= 35) return 3;
+    if (signsUsed <= twoStarSigns && stabilityPct >= 15) return 2;
+    return 1;
+  }
+
   const exported = {
     COLS,
     ROWS,
@@ -517,6 +525,7 @@
     LEVELS,
     validateLevel,
     validateAllLevels,
+    calculateStars,
   };
 
   globalThis.ICE_GAME_DATA = exported;
