@@ -38,6 +38,7 @@
   const hudLevelIndicator = document.getElementById("hud-level-indicator");
   const hudRecords = document.getElementById("hud-records");
   const hudSigns = document.getElementById("hud-signs");
+  const hudTimer = document.getElementById("hud-timer");
   const hudIceTimer = document.getElementById("hud-ice-timer");
   const hudIceBar = document.getElementById("hud-ice-bar");
 
@@ -800,6 +801,9 @@
     hudLevelIndicator.textContent = `${level.number} / ${LEVELS.length}`;
     hudRecords.textContent = `${collected} / ${total}`;
     hudSigns.textContent = String(state.signsRemaining);
+    if (hudTimer) {
+      hudTimer.textContent = formatElapsedTime(state.elapsedTime);
+    }
 
     const stabilityPct = getIceStabilityPct();
 
