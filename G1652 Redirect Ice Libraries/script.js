@@ -95,6 +95,7 @@
     signs: [],
     signHistory: [],
     particles: [],
+    popups: [],
     snowflakes: [],
 
     selectedTile: null,
@@ -162,6 +163,7 @@
     state.signs = [];
     state.signHistory = [];
     state.particles = [];
+    state.popups = [];
     state.signsRemaining = level.maxSigns;
     state.signsUsed = 0;
     state.elapsedTime = 0;
@@ -411,6 +413,12 @@
         "#fbbf24",
         18
       );
+      spawnPopup(
+        (rec.col + 0.5) * TILE_SIZE,
+        rec.row * TILE_SIZE + 12,
+        "+1 Record",
+        "#fde68a"
+      );
       updateHUD();
       if (checkWinCondition()) return;
     }
@@ -426,6 +434,12 @@
         (sign.row + 0.5) * TILE_SIZE,
         "#7dd3fc",
         12
+      );
+      spawnPopup(
+        (sign.col + 0.5) * TILE_SIZE,
+        sign.row * TILE_SIZE + 14,
+        "Redirect!",
+        "#bae6fd"
       );
       if (sign.usesLeft <= 0) {
         state.signs = state.signs.filter((s) => s !== sign);
@@ -593,6 +607,7 @@
           }
 
           spawnBurst((c + 0.5) * TILE_SIZE, (r + 0.5) * TILE_SIZE, "#bae6fd", 16);
+          spawnPopup((c + 0.5) * TILE_SIZE, r * TILE_SIZE + 16, "Shattered!", "#fda4af");
         }
       }
     }
@@ -819,6 +834,7 @@
     state.signsUsed = Math.max(0, state.signsUsed - 1);
     globalThis.ICE_AUDIO.playRemoveSign();
     spawnBurst((col + 0.5) * TILE_SIZE, (row + 0.5) * TILE_SIZE, "#a5f3fc", 10);
+    spawnPopup((col + 0.5) * TILE_SIZE, row * TILE_SIZE + 14, "+1 Sign", "#6ee7b7");
     updateHUD();
     updateControlPanel();
     setFeedback(`Recalled sign at (${col + 1}, ${row + 1}). +1 sign refunded.`, "ok");
@@ -1064,6 +1080,17 @@
     }
   }
 
+  function spawnPopup(x, y, text, color = "#e0f2fe") {
+    state.popups.push({
+      x,
+      y,
+      text,
+      color,
+      life: 0.95,
+      maxLife: 0.95,
+    });
+  }
+
   function updateParticles(dt) {
     for (let i = state.particles.length - 1; i >= 0; i--) {
       const p = state.particles[i];
@@ -1073,6 +1100,13 @@
       p.vy *= 0.94;
       p.life -= dt;
       if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y -= 26 * dt;
+      pop.life -= dt;
+      if (pop.life <= 0) state.popups.splice(i, 1);
     }
 
     for (const flake of state.snowflakes) {
@@ -1574,6 +1608,19 @@
       ctx.beginPath();
       ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    for (const pop of state.popups) {
+      const alpha = Math.max(0, Math.min(1, pop.life / pop.maxLife));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = "700 13px 'Segoe UI', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(3, 11, 26, 0.8)";
+      ctx.fillText(pop.text, pop.x + 1, pop.y + 1);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, pop.x, pop.y);
+      ctx.restore();
     }
   }
 
