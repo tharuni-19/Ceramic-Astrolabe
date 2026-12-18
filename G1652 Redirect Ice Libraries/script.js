@@ -1414,6 +1414,21 @@
 
       // Glowing directional arrow
       drawArrowIcon(cx, cy, DIRECTIONS[sign.dir].angle, "#e0f2fe", 13);
+
+      if (sign.usesLeft > 1) {
+        ctx.fillStyle = "#0284c7";
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx + 15, cy - 15, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 10px 'Segoe UI', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(sign.usesLeft), cx + 15, cy - 14.5);
+      }
       ctx.restore();
     }
   }
