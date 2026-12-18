@@ -1145,6 +1145,28 @@
     drawBlockers();
     drawAgents();
     drawParticlesAndSnow();
+    drawCanvasHoverBadge();
+  }
+
+  function drawCanvasHoverBadge() {
+    if (state.gameState !== GAME_STATES.PLAYING || !state.hoverTile) return;
+    const label = describeTileStatus(state.hoverTile.row, state.hoverTile.col);
+    if (!label) return;
+    ctx.save();
+    ctx.font = "600 11px 'Segoe UI', sans-serif";
+    const padX = 10;
+    const width = Math.ceil(ctx.measureText(label).width) + padX * 2;
+    ctx.fillStyle = "rgba(3, 11, 26, 0.82)";
+    ctx.strokeStyle = "rgba(125, 211, 252, 0.38)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.roundRect(10, 10, width, 24, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#e0f2fe";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, 10 + padX, 22);
+    ctx.restore();
   }
 
   function predictAgentPath(agent, maxSteps = 6) {
