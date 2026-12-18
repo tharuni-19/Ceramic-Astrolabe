@@ -1495,6 +1495,12 @@
       ctx.fillRect(-8, -4, 5, 5);
       ctx.fillRect(3, -4, 5, 5);
 
+      // Patrol direction chevron
+      const bd = DIRECTIONS[b.dir];
+      if (bd) {
+        drawArrowIcon(0, 7, bd.angle, "#fecdd3", 6);
+      }
+
       // Frost spikes
       ctx.fillStyle = "#cbd5e1";
       ctx.beginPath();
