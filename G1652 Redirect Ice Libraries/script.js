@@ -46,6 +46,7 @@
   const overlayMenu = document.getElementById("overlay-menu");
   const overlayLevelSelect = document.getElementById("overlay-level-select");
   const levelSelectGrid = document.getElementById("level-select-grid");
+  const levelSelectSummary = document.getElementById("level-select-summary");
   const overlayBriefing = document.getElementById("overlay-briefing");
   const overlayPaused = document.getElementById("overlay-paused");
   const overlayWin = document.getElementById("overlay-win");
@@ -1051,10 +1052,14 @@
   }
 
   function updateLevelSelectBadges() {
+    let totalStars = 0;
     LEVELS.forEach((lvl, idx) => {
       const el = document.getElementById(`status-level-${idx}`);
       const bestEl = document.getElementById(`best-level-${idx}`);
       const stat = state.levelStats[idx];
+      if (state.completedLevels.has(idx)) {
+        totalStars += stat?.stars || 1;
+      }
       if (el) {
         if (state.completedLevels.has(idx)) {
           const stars = stat?.stars || 1;
@@ -1075,6 +1080,9 @@
         }
       }
     });
+    if (levelSelectSummary) {
+      levelSelectSummary.textContent = `Wings Cleared: ${state.completedLevels.size} / ${LEVELS.length} • ★ ${totalStars} / ${LEVELS.length * 3}`;
+    }
   }
 
   function syncOverlays() {

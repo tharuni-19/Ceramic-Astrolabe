@@ -398,6 +398,18 @@ body {
 }
 
 /* Level Select Cards */
+.campaign-summary-pill {
+  margin: 10px auto 0;
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  color: #fde68a;
+}
+
 .level-grid {
   margin-top: 12px;
   display: grid;
