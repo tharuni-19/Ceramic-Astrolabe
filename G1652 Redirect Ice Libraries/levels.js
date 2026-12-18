@@ -405,6 +405,104 @@
     },
   ];
 
+  /**
+   * Validates a level definition for grid dimensions, spawns, and static BFS reachability.
+   * @param {object} level
+   * @returns {{ valid: boolean, errors: string[] }}
+   */
+  function validateLevel(level) {
+    const errors = [];
+    if (!level || !Array.isArray(level.layout) || level.layout.length !== ROWS) {
+      errors.push(`Level ${level?.number ?? "?"} must have exactly ${ROWS} layout rows.`);
+      return { valid: false, errors };
+    }
+
+    const records = [];
+    for (let r = 0; r < ROWS; r++) {
+      const rowStr = level.layout[r];
+      if (typeof rowStr !== "string" || rowStr.length !== COLS) {
+        errors.push(`Level ${level.number} row ${r} must have length ${COLS}.`);
+        continue;
+      }
+      for (let c = 0; c < COLS; c++) {
+        const ch = rowStr[c];
+        if (!["#", ".", "M", "S", "R"].includes(ch)) {
+          errors.push(`Level ${level.number} has invalid tile '${ch}' at (${r}, ${c}).`);
+        }
+        if (ch === "R") records.push([r, c]);
+      }
+    }
+
+    if (records.length === 0) {
+      errors.push(`Level ${level.number} has no records ('R').`);
+    }
+    if (!Array.isArray(level.agentSpawns) || level.agentSpawns.length === 0) {
+      errors.push(`Level ${level.number} has no agentSpawns.`);
+    }
+
+    const isWalkable = (r, c) =>
+      r >= 0 && r < ROWS && c >= 0 && c < COLS && level.layout[r][c] !== "#";
+
+    const visited = Array.from({ length: ROWS }, () => Array(COLS).fill(false));
+    const queue = [];
+
+    for (const sp of level.agentSpawns || []) {
+      if (!isWalkable(sp.row, sp.col)) {
+        errors.push(`Level ${level.number} agent spawn (${sp.row}, ${sp.col}) is not walkable.`);
+      } else if (!visited[sp.row][sp.col]) {
+        visited[sp.row][sp.col] = true;
+        queue.push([sp.row, sp.col]);
+      }
+      if (!DIRECTIONS[sp.dir]) {
+        errors.push(`Level ${level.number} agent spawn has invalid dir '${sp.dir}'.`);
+      }
+    }
+
+    for (const bp of level.blockerSpawns || []) {
+      if (!isWalkable(bp.row, bp.col)) {
+        errors.push(`Level ${level.number} blocker spawn (${bp.row}, ${bp.col}) is not walkable.`);
+      }
+      if (!DIRECTIONS[bp.dir]) {
+        errors.push(`Level ${level.number} blocker spawn has invalid dir '${bp.dir}'.`);
+      }
+    }
+
+    let head = 0;
+    while (head < queue.length) {
+      const [r, c] = queue[head++];
+      for (const d of Object.values(DIRECTIONS)) {
+        const nr = r + d.dr;
+        const nc = c + d.dc;
+        if (isWalkable(nr, nc) && !visited[nr][nc]) {
+          visited[nr][nc] = true;
+          queue.push([nr, nc]);
+        }
+      }
+    }
+
+    for (const [rr, rc] of records) {
+      if (!visited[rr][rc]) {
+        errors.push(`Level ${level.number} record at (${rr}, ${rc}) is unreachable from agent spawns.`);
+      }
+    }
+
+    return { valid: errors.length === 0, errors };
+  }
+
+  /**
+   * Validates all levels in the campaign.
+   * @param {object[]} levels
+   * @returns {{ valid: boolean, errors: string[] }}
+   */
+  function validateAllLevels(levels = LEVELS) {
+    const allErrors = [];
+    levels.forEach((lvl) => {
+      const res = validateLevel(lvl);
+      if (!res.valid) allErrors.push(...res.errors);
+    });
+    return { valid: allErrors.length === 0, errors: allErrors };
+  }
+
   const exported = {
     COLS,
     ROWS,
@@ -417,6 +515,8 @@
     OPPOSITE_DIR,
     PERPENDICULAR_DIRS,
     LEVELS,
+    validateLevel,
+    validateAllLevels,
   };
 
   globalThis.ICE_GAME_DATA = exported;
