@@ -1388,8 +1388,17 @@
       const cx = (sign.col + 0.5) * TILE_SIZE;
       const cy = (sign.row + 0.5) * TILE_SIZE;
       const ratio = Math.max(0, sign.timeLeft / sign.maxTime);
+      const isExpiring = sign.timeLeft <= 3;
+      const pulse = isExpiring ? 0.55 + 0.45 * Math.sin(state.globalTime * 11) : 1;
 
       ctx.save();
+      if (isExpiring) {
+        ctx.strokeStyle = `rgba(251, 113, 133, ${0.55 * pulse})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24 + (1 - pulse) * 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
       // Crystalline circular signpost base
       ctx.fillStyle = "rgba(7, 29, 61, 0.9)";
       ctx.beginPath();
