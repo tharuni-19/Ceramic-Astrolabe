@@ -80,6 +80,7 @@
   const btnSpeed = document.getElementById("btn-speed");
   const btnUndoSign = document.getElementById("btn-undo-sign");
   const btnTogglePreview = document.getElementById("btn-toggle-preview");
+  const btnResetProgress = document.getElementById("btn-reset-progress");
 
   // =========================================================================
   // Mutable Game State
@@ -2079,6 +2080,31 @@
 
   if (btnTogglePreview) {
     btnTogglePreview.addEventListener("click", togglePathPreview);
+  }
+
+  let resetConfirmTimer = null;
+  if (btnResetProgress) {
+    btnResetProgress.addEventListener("click", () => {
+      if (!btnResetProgress.classList.contains("is-confirming")) {
+        btnResetProgress.classList.add("is-confirming");
+        btnResetProgress.textContent = "Confirm Reset?";
+        clearTimeout(resetConfirmTimer);
+        resetConfirmTimer = setTimeout(() => {
+          btnResetProgress.classList.remove("is-confirming");
+          btnResetProgress.textContent = "Reset Progress";
+        }, 4000);
+        return;
+      }
+      clearTimeout(resetConfirmTimer);
+      btnResetProgress.classList.remove("is-confirming");
+      btnResetProgress.textContent = "Reset Progress";
+      globalThis.ICE_STORAGE.resetAllProgress();
+      state.completedLevels.clear();
+      state.levelStats = {};
+      updateLevelSelectBadges();
+      globalThis.ICE_AUDIO.playToggle();
+      setFeedback("Campaign progress and level records cleared.");
+    });
   }
 
   // =========================================================================

@@ -260,6 +260,23 @@ body {
   color: #fda4af;
 }
 
+.btn-danger-ghost {
+  background: rgba(127, 29, 29, 0.35);
+  border: 1px solid rgba(251, 113, 133, 0.38);
+  color: #fecdd3;
+}
+
+.btn-danger-ghost:hover:not(:disabled) {
+  background: rgba(190, 18, 60, 0.45);
+  border-color: rgba(253, 164, 175, 0.7);
+}
+
+.btn-danger-ghost.is-confirming {
+  background: rgba(225, 29, 72, 0.78);
+  border-color: #fda4af;
+  color: #ffffff;
+}
+
 /* Main Workspace */
 .game-workspace {
   display: grid;
