@@ -90,6 +90,7 @@
     agents: [],
     blockers: [],
     signs: [],
+    signHistory: [],
     particles: [],
     snowflakes: [],
 
@@ -155,6 +156,7 @@
     state.agents = [];
     state.blockers = [];
     state.signs = [];
+    state.signHistory = [];
     state.particles = [];
     state.signsRemaining = level.maxSigns;
     state.signsUsed = 0;
@@ -769,6 +771,7 @@
 
     state.signsRemaining -= 1;
     state.signsUsed += 1;
+    state.signHistory.push({ row, col });
 
     globalThis.ICE_AUDIO.playPlaceSign();
     spawnBurst((col + 0.5) * TILE_SIZE, (row + 0.5) * TILE_SIZE, "#38bdf8", 12);
@@ -794,6 +797,19 @@
     updateHUD();
     setFeedback(`Recalled sign at (${col + 1}, ${row + 1}). +1 sign refunded.`, "ok");
     return true;
+  }
+
+  function undoLastSign() {
+    if (state.gameState !== GAME_STATES.PLAYING) return false;
+    while (state.signHistory.length > 0) {
+      const last = state.signHistory.pop();
+      const active = getSignAt(last.row, last.col);
+      if (active) {
+        return removeSignAt(last.row, last.col);
+      }
+    }
+    setFeedback("No active placed sign available to undo.", "warn");
+    return false;
   }
 
   function togglePause() {
@@ -1617,6 +1633,9 @@
       if (state.selectedTile) {
         removeSignAt(state.selectedTile.row, state.selectedTile.col);
       }
+    } else if (lower === "z") {
+      event.preventDefault();
+      undoLastSign();
     }
   });
 
