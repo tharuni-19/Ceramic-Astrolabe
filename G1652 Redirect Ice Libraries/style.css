@@ -481,6 +481,16 @@ body {
   flex: 1;
 }
 
+.level-best-meta {
+  font-size: 0.74rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.level-best-meta.has-record {
+  color: #7dd3fc;
+}
+
 /* Briefing List */
 .instruction-list {
   margin-top: 14px;

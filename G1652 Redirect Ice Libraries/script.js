@@ -1042,6 +1042,7 @@
           </div>
           <h3>${lvl.name}</h3>
           <p>${scholarCount} Scholar${scholarCount > 1 ? "s" : ""} • ${recordCount} Records • ${sentinelLabel} • ${lvl.maxSigns} Signs</p>
+          <div class="level-best-meta" id="best-level-${idx}">No clear record yet</div>
           <button class="btn btn-primary" data-select-level="${idx}" type="button">Play Level ${lvl.number}</button>
         </article>
       `;
@@ -1052,13 +1053,26 @@
   function updateLevelSelectBadges() {
     LEVELS.forEach((lvl, idx) => {
       const el = document.getElementById(`status-level-${idx}`);
-      if (!el) return;
-      if (state.completedLevels.has(idx)) {
-        el.textContent = "Completed ★";
-        el.classList.add("completed");
-      } else {
-        el.textContent = "Ready";
-        el.classList.remove("completed");
+      const bestEl = document.getElementById(`best-level-${idx}`);
+      const stat = state.levelStats[idx];
+      if (el) {
+        if (state.completedLevels.has(idx)) {
+          const stars = stat?.stars || 1;
+          el.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+          el.classList.add("completed");
+        } else {
+          el.textContent = "Ready";
+          el.classList.remove("completed");
+        }
+      }
+      if (bestEl) {
+        if (stat && stat.bestTime !== null && stat.bestSigns !== null) {
+          bestEl.textContent = `Best: ${stat.bestTime}s • ${stat.bestSigns} signs`;
+          bestEl.classList.add("has-record");
+        } else {
+          bestEl.textContent = "No clear record yet";
+          bestEl.classList.remove("has-record");
+        }
       }
     });
   }
