@@ -2,6 +2,7 @@
   "use strict";
 
   const COMPLETED_STORAGE_KEY = "redirect_ice_libraries_completed";
+  const STATS_STORAGE_KEY = "redirect_ice_libraries_stats";
   const PREFS_STORAGE_KEY = "redirect_ice_libraries_prefs";
 
   function safeGetItem(key) {
@@ -57,6 +58,51 @@
     );
   }
 
+  function loadLevelStats(maxLevels) {
+    const stats = {};
+    const raw = safeGetItem(STATS_STORAGE_KEY);
+    if (!raw) return stats;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        Object.entries(parsed).forEach(([key, val]) => {
+          const idx = Number(key);
+          if (Number.isInteger(idx) && idx >= 0 && idx < maxLevels && val && typeof val === "object") {
+            stats[idx] = {
+              bestTime: Number.isFinite(val.bestTime) ? val.bestTime : null,
+              bestSigns: Number.isFinite(val.bestSigns) ? val.bestSigns : null,
+              stars: Number.isInteger(val.stars) ? Math.min(3, Math.max(1, val.stars)) : 1,
+            };
+          }
+        });
+      }
+    } catch (_) {
+      // Ignore corrupt stats
+    }
+    return stats;
+  }
+
+  function saveLevelStats(stats) {
+    safeSetItem(STATS_STORAGE_KEY, JSON.stringify(stats));
+  }
+
+  function recordLevelWin(stats, levelIndex, timeSec, signsUsed, stars) {
+    const prev = stats[levelIndex];
+    const next = {
+      bestTime: prev && prev.bestTime !== null ? Math.min(prev.bestTime, timeSec) : timeSec,
+      bestSigns: prev && prev.bestSigns !== null ? Math.min(prev.bestSigns, signsUsed) : signsUsed,
+      stars: prev ? Math.max(prev.stars, stars) : stars,
+    };
+    const isNewBest =
+      !prev ||
+      timeSec < prev.bestTime ||
+      signsUsed < prev.bestSigns ||
+      stars > prev.stars;
+    stats[levelIndex] = next;
+    saveLevelStats(stats);
+    return { entry: next, isNewBest };
+  }
+
   function loadPreferences() {
     const defaults = {
       muted: false,
@@ -85,16 +131,21 @@
 
   function resetAllProgress() {
     safeRemoveItem(COMPLETED_STORAGE_KEY);
+    safeRemoveItem(STATS_STORAGE_KEY);
   }
 
   const exported = {
     COMPLETED_STORAGE_KEY,
+    STATS_STORAGE_KEY,
     PREFS_STORAGE_KEY,
     safeGetItem,
     safeSetItem,
     safeRemoveItem,
     loadCompletedLevels,
     saveCompletedLevels,
+    loadLevelStats,
+    saveLevelStats,
+    recordLevelWin,
     loadPreferences,
     savePreferences,
     resetAllProgress,

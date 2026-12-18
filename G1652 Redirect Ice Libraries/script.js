@@ -77,6 +77,8 @@
     activeOverlay: "menu", // menu | levelSelect | briefing | none
     currentLevelIndex: 0,
     completedLevels: new Set(),
+    levelStats: {},
+    lastWinSummary: null,
     prefs: globalThis.ICE_STORAGE.loadPreferences(),
 
     grid: [],
@@ -832,6 +834,7 @@
 
   function loadCompletedLevels() {
     state.completedLevels = globalThis.ICE_STORAGE.loadCompletedLevels(LEVELS.length);
+    state.levelStats = globalThis.ICE_STORAGE.loadLevelStats(LEVELS.length);
   }
 
   function saveCompletedLevels() {
