@@ -638,6 +638,19 @@ body {
   font-size: 0.82rem;
 }
 
+.deck-tools-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-sm {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 0.76rem;
+}
+
 .feedback-line {
   margin-top: 9px;
   min-height: 1.25em;
