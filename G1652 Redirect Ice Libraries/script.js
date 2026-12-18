@@ -77,6 +77,7 @@
     activeOverlay: "menu", // menu | levelSelect | briefing | none
     currentLevelIndex: 0,
     completedLevels: new Set(),
+    prefs: globalThis.ICE_STORAGE.loadPreferences(),
 
     grid: [],
     shelfDecor: [],
@@ -829,34 +830,12 @@
     }
   }
 
-  const COMPLETED_STORAGE_KEY = "redirect_ice_libraries_completed";
-
   function loadCompletedLevels() {
-    try {
-      const raw = localStorage.getItem(COMPLETED_STORAGE_KEY);
-      if (!raw) return;
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) {
-        parsed.forEach((idx) => {
-          if (Number.isInteger(idx) && idx >= 0 && idx < LEVELS.length) {
-            state.completedLevels.add(idx);
-          }
-        });
-      }
-    } catch (_) {
-      // Ignore storage failures in restricted contexts
-    }
+    state.completedLevels = globalThis.ICE_STORAGE.loadCompletedLevels(LEVELS.length);
   }
 
   function saveCompletedLevels() {
-    try {
-      localStorage.setItem(
-        COMPLETED_STORAGE_KEY,
-        JSON.stringify(Array.from(state.completedLevels))
-      );
-    } catch (_) {
-      // Ignore storage failures in restricted contexts
-    }
+    globalThis.ICE_STORAGE.saveCompletedLevels(state.completedLevels);
   }
 
   function countRecordsInLayout(layout) {
