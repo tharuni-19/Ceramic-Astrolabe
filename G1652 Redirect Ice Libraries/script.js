@@ -1077,12 +1077,57 @@
     ctx.fillRect(0, 0, LOGICAL_WIDTH, LOGICAL_HEIGHT);
 
     drawGridTiles();
+    if (state.prefs.showPathPreview) {
+      drawPathPreviews();
+    }
     drawSelectionAndHover();
     drawSigns();
     drawRecords();
     drawBlockers();
     drawAgents();
     drawParticlesAndSnow();
+  }
+
+  function predictAgentPath(agent, maxSteps = 6) {
+    return simPredictAgentPath(state.grid, state.signs, agent, maxSteps);
+  }
+
+  function drawPathPreviews() {
+    if (state.gameState !== GAME_STATES.PLAYING && state.gameState !== GAME_STATES.PAUSED) {
+      return;
+    }
+    for (const agent of state.agents) {
+      if (agent.trapped) continue;
+      const pts = predictAgentPath(agent, 6);
+      if (pts.length < 2) continue;
+
+      ctx.save();
+      ctx.strokeStyle = agent.color;
+      ctx.globalAlpha = 0.34;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      pts.forEach((pt, idx) => {
+        const px = (pt.col + 0.5) * TILE_SIZE;
+        const py = (pt.row + 0.5) * TILE_SIZE;
+        if (idx === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      });
+      ctx.stroke();
+
+      ctx.setLineDash([]);
+      pts.forEach((pt, idx) => {
+        if (idx === 0) return;
+        const px = (pt.col + 0.5) * TILE_SIZE;
+        const py = (pt.row + 0.5) * TILE_SIZE;
+        ctx.fillStyle = agent.color;
+        ctx.globalAlpha = Math.max(0.14, 0.45 - idx * 0.05);
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
   }
 
   function drawGridTiles() {
