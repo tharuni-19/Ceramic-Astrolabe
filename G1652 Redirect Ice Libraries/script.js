@@ -120,6 +120,16 @@
 
   let lastFrameTime = 0;
   const SPEED_STEPS = [1, 1.5, 2];
+  const reducedMotionQuery =
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(prefers-reduced-motion: reduce)")
+      : null;
+  let prefersReducedMotion = Boolean(reducedMotionQuery?.matches);
+  if (reducedMotionQuery?.addEventListener) {
+    reducedMotionQuery.addEventListener("change", (ev) => {
+      prefersReducedMotion = Boolean(ev.matches);
+    });
+  }
 
   function cycleGameSpeed() {
     const idx = SPEED_STEPS.indexOf(state.prefs.gameSpeed);
@@ -1168,15 +1178,17 @@
       if (pop.life <= 0) state.popups.splice(i, 1);
     }
 
-    for (const flake of state.snowflakes) {
-      flake.y += flake.vy * dt;
-      flake.x += (flake.vx + Math.sin(state.globalTime + flake.y * 0.02) * 8) * dt;
-      if (flake.y > LOGICAL_HEIGHT) {
-        flake.y = -4;
-        flake.x = Math.random() * LOGICAL_WIDTH;
+    if (!prefersReducedMotion) {
+      for (const flake of state.snowflakes) {
+        flake.y += flake.vy * dt;
+        flake.x += (flake.vx + Math.sin(state.globalTime + flake.y * 0.02) * 8) * dt;
+        if (flake.y > LOGICAL_HEIGHT) {
+          flake.y = -4;
+          flake.x = Math.random() * LOGICAL_WIDTH;
+        }
+        if (flake.x < 0) flake.x = LOGICAL_WIDTH;
+        if (flake.x > LOGICAL_WIDTH) flake.x = 0;
       }
-      if (flake.x < 0) flake.x = LOGICAL_WIDTH;
-      if (flake.x > LOGICAL_WIDTH) flake.x = 0;
     }
   }
 
@@ -1536,7 +1548,7 @@
     for (const rec of state.records) {
       if (rec.collected) continue;
       const cx = (rec.col + 0.5) * TILE_SIZE;
-      const bob = Math.sin(state.globalTime * 3.4 + rec.bobOffset) * 3.5;
+      const bob = prefersReducedMotion ? 0 : Math.sin(state.globalTime * 3.4 + rec.bobOffset) * 3.5;
       const cy = (rec.row + 0.5) * TILE_SIZE + bob;
 
       ctx.save();
@@ -1648,7 +1660,7 @@
     for (const agent of state.agents) {
       const gx = agent.col + (agent.targetCol - agent.col) * agent.progress;
       const gy = agent.row + (agent.targetRow - agent.row) * agent.progress;
-      const bob = agent.trapped ? 0 : Math.abs(Math.sin(agent.stepPhase)) * 3;
+      const bob = agent.trapped || prefersReducedMotion ? 0 : Math.abs(Math.sin(agent.stepPhase)) * 3;
       const cx = (gx + 0.5) * TILE_SIZE;
       const cy = (gy + 0.5) * TILE_SIZE - bob;
 
@@ -1728,11 +1740,13 @@
       ctx.restore();
     }
 
-    for (const flake of state.snowflakes) {
-      ctx.fillStyle = `rgba(224, 242, 254, ${flake.alpha})`;
-      ctx.beginPath();
-      ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-      ctx.fill();
+    if (!prefersReducedMotion) {
+      for (const flake of state.snowflakes) {
+        ctx.fillStyle = `rgba(224, 242, 254, ${flake.alpha})`;
+        ctx.beginPath();
+        ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     for (const pop of state.popups) {
