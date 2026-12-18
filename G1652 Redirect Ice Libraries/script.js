@@ -759,6 +759,23 @@
     );
   }
 
+  function removeSignAt(row, col) {
+    if (state.gameState !== GAME_STATES.PLAYING) return false;
+    const sign = getSignAt(row, col);
+    if (!sign) {
+      setFeedback("No active sign on that tile to recall.", "warn");
+      return false;
+    }
+    state.signs = state.signs.filter((s) => s !== sign);
+    state.signsRemaining += 1;
+    state.signsUsed = Math.max(0, state.signsUsed - 1);
+    globalThis.ICE_AUDIO.playRemoveSign();
+    spawnBurst((col + 0.5) * TILE_SIZE, (row + 0.5) * TILE_SIZE, "#a5f3fc", 10);
+    updateHUD();
+    setFeedback(`Recalled sign at (${col + 1}, ${row + 1}). +1 sign refunded.`, "ok");
+    return true;
+  }
+
   function togglePause() {
     if (state.activeOverlay === "briefing") return;
     if (state.gameState === GAME_STATES.PLAYING) {
@@ -1429,6 +1446,13 @@
     if (state.gameState !== GAME_STATES.PLAYING) return;
     const { row, col } = canvasEventToGrid(event);
     selectTile(row, col);
+  });
+
+  canvas.addEventListener("contextmenu", (event) => {
+    if (state.gameState !== GAME_STATES.PLAYING) return;
+    event.preventDefault();
+    const { row, col } = canvasEventToGrid(event);
+    removeSignAt(row, col);
   });
 
   canvas.addEventListener("mousemove", (event) => {
