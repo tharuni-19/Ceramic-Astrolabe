@@ -78,6 +78,7 @@
   const dirButtons = Array.from(document.querySelectorAll(".dir-btn"));
   const btnMute = document.getElementById("btn-mute");
   const btnSpeed = document.getElementById("btn-speed");
+  const btnContrast = document.getElementById("btn-contrast");
   const btnUndoSign = document.getElementById("btn-undo-sign");
   const btnTogglePreview = document.getElementById("btn-toggle-preview");
   const btnResetProgress = document.getElementById("btn-reset-progress");
@@ -1911,6 +1912,12 @@
       return;
     }
 
+    if (lower === "h") {
+      event.preventDefault();
+      toggleHighContrast();
+      return;
+    }
+
     if (lower === "r") {
       if (
         state.gameState === GAME_STATES.PLAYING ||
@@ -2058,6 +2065,27 @@
     btnSpeed.addEventListener("click", cycleGameSpeed);
   }
 
+  if (btnContrast) {
+    btnContrast.addEventListener("click", toggleHighContrast);
+  }
+
+  function syncContrastUI() {
+    const enabled = Boolean(state.prefs.highContrast);
+    document.body.classList.toggle("high-contrast", enabled);
+    if (!btnContrast) return;
+    btnContrast.textContent = enabled ? "Contrast: High" : "Contrast: Std";
+    btnContrast.setAttribute("aria-pressed", String(enabled));
+    btnContrast.classList.toggle("is-active", enabled);
+  }
+
+  function toggleHighContrast() {
+    state.prefs.highContrast = !state.prefs.highContrast;
+    globalThis.ICE_STORAGE.savePreferences(state.prefs);
+    syncContrastUI();
+    globalThis.ICE_AUDIO.playToggle();
+    setFeedback(`High-contrast mode ${state.prefs.highContrast ? "enabled" : "disabled"}.`);
+  }
+
   function syncPreviewUI() {
     if (!btnTogglePreview) return;
     const on = Boolean(state.prefs.showPathPreview);
@@ -2115,6 +2143,7 @@
   loadCompletedLevels();
   syncMuteUI();
   syncSpeedUI();
+  syncContrastUI();
   syncPreviewUI();
   renderLevelSelectCards();
   loadLevel(0, false);
