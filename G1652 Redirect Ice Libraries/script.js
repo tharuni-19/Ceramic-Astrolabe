@@ -106,6 +106,7 @@
     globalTime: 0,
     gameOverReason: "",
     feedbackTimer: 0,
+    lastWarningStage: 0,
   };
 
   let lastFrameTime = 0;
@@ -165,6 +166,7 @@
     state.signsUsed = 0;
     state.elapsedTime = 0;
     state.gameOverReason = "";
+    state.lastWarningStage = 0;
 
     const bookPalette = ["#38bdf8", "#fbbf24", "#f472b6", "#34d399", "#818cf8", "#fb7185"];
 
@@ -925,6 +927,17 @@
 
     hudIceTimer.textContent = `${stabilityPct}%`;
     hudIceBar.style.width = `${stabilityPct}%`;
+    const icePill = hudIceBar.closest(".stat-pill");
+    if (icePill) {
+      icePill.classList.toggle("is-critical", stabilityPct > 0 && stabilityPct <= 30);
+    }
+    if (state.gameState === GAME_STATES.PLAYING && stabilityPct > 0 && stabilityPct <= 30) {
+      const stage = stabilityPct <= 10 ? 3 : stabilityPct <= 20 ? 2 : 1;
+      if (stage > state.lastWarningStage) {
+        state.lastWarningStage = stage;
+        globalThis.ICE_AUDIO.playWarningPulse();
+      }
+    }
     if (stabilityPct > 50) {
       hudIceBar.style.background = "linear-gradient(90deg, #38bdf8, #7dd3fc)";
     } else if (stabilityPct > 25) {

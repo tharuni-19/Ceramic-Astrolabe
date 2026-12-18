@@ -168,6 +168,17 @@ body {
   transition: width 0.2s linear, background 0.3s ease;
 }
 
+.stat-pill.is-critical {
+  border-color: rgba(251, 113, 133, 0.75);
+  box-shadow: 0 0 14px rgba(244, 63, 94, 0.35);
+  animation: criticalPulse 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes criticalPulse {
+  from { box-shadow: 0 0 8px rgba(244, 63, 94, 0.25); }
+  to { box-shadow: 0 0 18px rgba(244, 63, 94, 0.65); }
+}
+
 .hud-actions {
   display: flex;
   align-items: center;
