@@ -64,10 +64,10 @@
         <canvas id="game-canvas" width="768" height="512" aria-label="Redirect Ice Libraries game board"></canvas>
 
         <!-- MENU OVERLAY -->
-        <div class="overlay active" id="overlay-menu">
+        <div class="overlay active" id="overlay-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
           <div class="overlay-card menu-card">
             <div class="badge-ice">2D Frozen Puzzle</div>
-            <h2>REDIRECT ICE LIBRARIES</h2>
+            <h2 id="menu-title">REDIRECT ICE LIBRARIES</h2>
             <p class="overlay-desc">
               Guide enchanted frost scholars through crumbling ice aisles. Place temporary directional signs
               to collect glowing library records before the ancient floors melt away.
@@ -85,9 +85,9 @@
         </div>
 
         <!-- LEVEL SELECT OVERLAY -->
-        <div class="overlay" id="overlay-level-select">
+        <div class="overlay" id="overlay-level-select" role="dialog" aria-modal="true" aria-labelledby="level-select-title">
           <div class="overlay-card level-select-card">
-            <h2>SELECT LIBRARY WING</h2>
+            <h2 id="level-select-title">SELECT LIBRARY WING</h2>
             <p class="overlay-desc">Choose any of the 10 frozen wings to explore, from the introductory Frozen Library to the Heart of the Glacier.</p>
             <div class="campaign-summary-pill" id="level-select-summary">Wings Cleared: 0 / 10 • ★ 0 / 30</div>
             <div class="level-grid" id="level-select-grid"></div>
@@ -99,7 +99,7 @@
         </div>
 
         <!-- LEVEL 1 INSTRUCTIONS / BRIEFING OVERLAY -->
-        <div class="overlay" id="overlay-briefing">
+        <div class="overlay" id="overlay-briefing" role="dialog" aria-modal="true" aria-labelledby="briefing-title">
           <div class="overlay-card briefing-card">
             <div class="badge-ice" id="briefing-badge">Level 1 Briefing</div>
             <h2 id="briefing-title">Frozen Library</h2>
@@ -113,27 +113,27 @@
               <li><strong>4. Watch Cracked Ice:</strong> Glowing cracked tiles slowly melt. Cross bridges before they shatter!</li>
             </ul>
             <div class="overlay-btn-row">
-              <button class="btn btn-primary btn-lg" id="btn-begin-level" type="button">Begin Level</button>
+              <button class="btn btn-primary btn-lg" id="btn-begin-level" type="button">Begin Level (Enter)</button>
             </div>
           </div>
         </div>
 
         <!-- PAUSED OVERLAY -->
-        <div class="overlay" id="overlay-paused">
+        <div class="overlay" id="overlay-paused" role="dialog" aria-modal="true" aria-labelledby="paused-title">
           <div class="overlay-card compact-card">
             <div class="badge-ice">Time Frozen</div>
-            <h2>GAME PAUSED</h2>
+            <h2 id="paused-title">GAME PAUSED</h2>
             <p class="overlay-desc">Take a breath and plan your next directional sign.</p>
             <div class="overlay-btn-row">
               <button class="btn btn-primary" id="btn-resume" type="button">Resume (ESC)</button>
-              <button class="btn btn-secondary" id="btn-pause-restart" type="button">Restart</button>
+              <button class="btn btn-secondary" id="btn-pause-restart" type="button">Restart (R)</button>
               <button class="btn btn-ghost" id="btn-pause-levels" type="button">Level Select</button>
             </div>
           </div>
         </div>
 
         <!-- LEVEL COMPLETE / WIN OVERLAY -->
-        <div class="overlay" id="overlay-win">
+        <div class="overlay" id="overlay-win" role="dialog" aria-modal="true" aria-labelledby="win-title">
           <div class="overlay-card compact-card win-card">
             <div class="badge-ice badge-win">Records Preserved!</div>
             <h2 id="win-title">LEVEL COMPLETE</h2>
@@ -150,18 +150,18 @@
             <p class="win-best-line" id="win-best-line"></p>
             <p class="win-star-hint" id="win-star-hint"></p>
             <div class="overlay-btn-row">
-              <button class="btn btn-primary btn-lg" id="btn-next-level" type="button">Next Level</button>
-              <button class="btn btn-secondary" id="btn-win-replay" type="button">Replay</button>
+              <button class="btn btn-primary btn-lg" id="btn-next-level" type="button">Next Level (Enter)</button>
+              <button class="btn btn-secondary" id="btn-win-replay" type="button">Replay (R)</button>
               <button class="btn btn-ghost" id="btn-win-levels" type="button">Level Select</button>
             </div>
           </div>
         </div>
 
         <!-- GAME OVER OVERLAY -->
-        <div class="overlay" id="overlay-gameover">
+        <div class="overlay" id="overlay-gameover" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
           <div class="overlay-card compact-card lose-card">
             <div class="badge-ice badge-lose">Paths Lost</div>
-            <h2>GAME OVER</h2>
+            <h2 id="gameover-title">GAME OVER</h2>
             <p class="overlay-desc" id="gameover-reason">
               Required library records became unreachable as the ice floor melted.
             </p>
@@ -220,7 +220,7 @@
             </button>
           </div>
           <p class="tile-inspector-line" id="tile-inspector">Hover any tile to inspect its status.</p>
-          <p class="feedback-line" id="control-feedback">Click an ice tile, choose direction, and place a sign.</p>
+          <p class="feedback-line" id="control-feedback" aria-live="polite">Click an ice tile, choose direction, and place a sign.</p>
         </div>
 
         <div class="panel-box legend-box">
@@ -234,8 +234,14 @@
           </ul>
           <div class="shortcuts-strip">
             <span><kbd>WASD</kbd>/<kbd>Arrows</kbd> Dir</span>
+            <span><kbd>Shift</kbd>+Move Tile</span>
             <span><kbd>Space</kbd> Place</span>
+            <span><kbd>Z</kbd> Undo</span>
             <span><kbd>Tab</kbd> Next Tile</span>
+            <span><kbd>F</kbd> Speed</span>
+            <span><kbd>P</kbd> Preview</span>
+            <span><kbd>H</kbd> Contrast</span>
+            <span><kbd>M</kbd> Mute</span>
             <span><kbd>R</kbd> Reset</span>
             <span><kbd>ESC</kbd> Pause</span>
           </div>
