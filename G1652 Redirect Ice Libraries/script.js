@@ -1442,10 +1442,47 @@
     };
   }
 
+  let dragAnchor = null;
+
+  canvas.addEventListener("pointerdown", (event) => {
+    if (state.gameState !== GAME_STATES.PLAYING || event.button !== 0) return;
+    const { row, col } = canvasEventToGrid(event);
+    if (!isTilePlaceable(row, col)) return;
+    dragAnchor = { row, col, x: event.clientX, y: event.clientY, swiped: false };
+  });
+
+  canvas.addEventListener("pointermove", (event) => {
+    if (!dragAnchor || dragAnchor.swiped || state.gameState !== GAME_STATES.PLAYING) return;
+    const dx = event.clientX - dragAnchor.x;
+    const dy = event.clientY - dragAnchor.y;
+    if (Math.hypot(dx, dy) < 20) return;
+    dragAnchor.swiped = true;
+    const dir =
+      Math.abs(dx) >= Math.abs(dy)
+        ? dx > 0 ? "RIGHT" : "LEFT"
+        : dy > 0 ? "DOWN" : "UP";
+    if (selectTile(dragAnchor.row, dragAnchor.col)) {
+      setSelectedDirection(dir);
+      placeSignOnSelectedTile();
+    }
+  });
+
+  window.addEventListener("pointerup", () => {
+    dragAnchor = null;
+  });
+
   canvas.addEventListener("click", (event) => {
     if (state.gameState !== GAME_STATES.PLAYING) return;
     const { row, col } = canvasEventToGrid(event);
     selectTile(row, col);
+  });
+
+  canvas.addEventListener("dblclick", (event) => {
+    if (state.gameState !== GAME_STATES.PLAYING) return;
+    const { row, col } = canvasEventToGrid(event);
+    if (selectTile(row, col)) {
+      placeSignOnSelectedTile();
+    }
   });
 
   canvas.addEventListener("contextmenu", (event) => {
