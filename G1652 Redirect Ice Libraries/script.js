@@ -230,6 +230,7 @@
         moving: false,
         bouncedThisStep: false,
         stepPhase: idx * 1.4,
+        trail: [],
       });
       // Determine initial next tile
       decideNextAgentStep(state.agents[state.agents.length - 1]);
@@ -513,6 +514,15 @@
       }
       if (!agent.moving) {
         agent.progress = 0;
+      }
+      const gx = agent.col + (agent.targetCol - agent.col) * agent.progress;
+      const gy = agent.row + (agent.targetRow - agent.row) * agent.progress;
+      const px = (gx + 0.5) * TILE_SIZE;
+      const py = (gy + 0.5) * TILE_SIZE + 10;
+      const lastPt = agent.trail[agent.trail.length - 1];
+      if (!lastPt || Math.hypot(px - lastPt.x, py - lastPt.y) >= 6) {
+        agent.trail.push({ x: px, y: py });
+        if (agent.trail.length > 14) agent.trail.shift();
       }
     }
   }
@@ -1084,6 +1094,7 @@
     drawSelectionAndHover();
     drawSigns();
     drawRecords();
+    drawAgentTrails();
     drawBlockers();
     drawAgents();
     drawParticlesAndSnow();
@@ -1447,6 +1458,27 @@
       ctx.lineTo(6, -22);
       ctx.lineTo(10, -16);
       ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawAgentTrails() {
+    for (const agent of state.agents) {
+      if (!agent.trail || agent.trail.length < 2) continue;
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let i = 1; i < agent.trail.length; i++) {
+        const p0 = agent.trail[i - 1];
+        const p1 = agent.trail[i];
+        const ratio = i / agent.trail.length;
+        ctx.strokeStyle = agent.color;
+        ctx.globalAlpha = ratio * 0.25;
+        ctx.lineWidth = 2 + ratio * 4;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
+        ctx.lineTo(p1.x, p1.y);
+        ctx.stroke();
+      }
       ctx.restore();
     }
   }
