@@ -31,6 +31,30 @@ body {
   overflow-x: hidden;
 }
 
+body.high-contrast {
+  --bg-deep: #000000;
+  --bg-mid: #020617;
+  --panel-bg: #020617;
+  --panel-border: rgba(255, 255, 255, 0.72);
+  --text-main: #ffffff;
+  --text-muted: #e2e8f0;
+  background: #000000;
+}
+
+body.high-contrast .stat-pill,
+body.high-contrast .level-card,
+body.high-contrast .overlay-card,
+body.high-contrast .btn-ghost,
+body.high-contrast .dir-btn {
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+button:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #fde047;
+  outline-offset: 2px;
+}
+
 /* Subtle CSS snowfall ambiance behind the game */
 .snow-backdrop {
   position: fixed;
