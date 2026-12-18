@@ -682,6 +682,26 @@
     return true;
   }
 
+  function moveSelectedTile(dirKey) {
+    const d = DIRECTIONS[dirKey];
+    if (!d) return false;
+    if (!state.selectedTile) {
+      const first = findFirstWalkableTile();
+      if (first) return selectTile(first.row, first.col);
+      return false;
+    }
+    let r = state.selectedTile.row + d.dr;
+    let c = state.selectedTile.col + d.dc;
+    while (inBounds(r, c)) {
+      if (isTilePlaceable(r, c)) {
+        return selectTile(r, c);
+      }
+      r += d.dr;
+      c += d.dc;
+    }
+    return false;
+  }
+
   function cycleSelectedTile() {
     const placeable = [];
     for (let r = 0; r < ROWS; r++) {
@@ -1572,16 +1592,20 @@
 
     if (key === "ArrowUp" || lower === "w") {
       event.preventDefault();
-      setSelectedDirection("UP");
+      if (event.shiftKey) moveSelectedTile("UP");
+      else setSelectedDirection("UP");
     } else if (key === "ArrowDown" || lower === "s") {
       event.preventDefault();
-      setSelectedDirection("DOWN");
+      if (event.shiftKey) moveSelectedTile("DOWN");
+      else setSelectedDirection("DOWN");
     } else if (key === "ArrowLeft" || lower === "a") {
       event.preventDefault();
-      setSelectedDirection("LEFT");
+      if (event.shiftKey) moveSelectedTile("LEFT");
+      else setSelectedDirection("LEFT");
     } else if (key === "ArrowRight" || lower === "d") {
       event.preventDefault();
-      setSelectedDirection("RIGHT");
+      if (event.shiftKey) moveSelectedTile("RIGHT");
+      else setSelectedDirection("RIGHT");
     } else if (key === " " || event.code === "Space") {
       event.preventDefault();
       placeSignOnSelectedTile();
