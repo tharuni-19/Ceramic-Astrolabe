@@ -1879,9 +1879,45 @@
     });
   }
 
+  function beginBriefedLevel() {
+    state.activeOverlay = "none";
+    state.gameState = GAME_STATES.PLAYING;
+    syncOverlays();
+    setFeedback("Game started! Click a tile or press Space to place a sign.", "ok");
+  }
+
+  function advanceToNextLevel() {
+    const nextIdx = Math.min(state.currentLevelIndex + 1, LEVELS.length - 1);
+    loadLevel(nextIdx, true);
+  }
+
   window.addEventListener("keydown", (event) => {
     const key = event.key;
     const lower = key.toLowerCase();
+
+    if (key === "Enter" && event.target?.tagName !== "BUTTON") {
+      if (state.activeOverlay === "briefing") {
+        event.preventDefault();
+        beginBriefedLevel();
+        return;
+      }
+      if (state.gameState === GAME_STATES.MENU && state.activeOverlay === "menu") {
+        event.preventDefault();
+        loadLevel(0, true);
+        return;
+      }
+      if (state.gameState === GAME_STATES.LEVEL_COMPLETE && state.activeOverlay === "none") {
+        event.preventDefault();
+        if (state.currentLevelIndex < LEVELS.length - 1) advanceToNextLevel();
+        else restartCurrentLevel();
+        return;
+      }
+      if (state.gameState === GAME_STATES.GAME_OVER && state.activeOverlay === "none") {
+        event.preventDefault();
+        restartCurrentLevel();
+        return;
+      }
+    }
 
     if (key === "Escape") {
       event.preventDefault();
@@ -2007,12 +2043,7 @@
     });
   }
 
-  document.getElementById("btn-begin-level").addEventListener("click", () => {
-    state.activeOverlay = "none";
-    state.gameState = GAME_STATES.PLAYING;
-    syncOverlays();
-    setFeedback("Game started! Click a tile or press Space to place a sign.", "ok");
-  });
+  document.getElementById("btn-begin-level").addEventListener("click", beginBriefedLevel);
 
   document.getElementById("btn-pause").addEventListener("click", togglePause);
   document.getElementById("btn-resume").addEventListener("click", togglePause);
@@ -2034,10 +2065,7 @@
     syncOverlays();
   });
 
-  document.getElementById("btn-next-level").addEventListener("click", () => {
-    const nextIdx = Math.min(state.currentLevelIndex + 1, LEVELS.length - 1);
-    loadLevel(nextIdx, true);
-  });
+  document.getElementById("btn-next-level").addEventListener("click", advanceToNextLevel);
 
   function syncMuteUI() {
     globalThis.ICE_AUDIO.setMuted(state.prefs.muted);
